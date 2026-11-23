@@ -1,0 +1,709 @@
+====================================================================================
+MAKEBOT WEBSITE - WHAT CHANGED, HOW IT WORKS NOW, WHY, AND HOW TO GROW IT
+Written November 2026, covering Batch 1, Batch 2 and Batch 3 of the PageSpeed work
+====================================================================================
+
+Keep this file in your project folder (for example in a "docs" folder, or next to
+README.md). It is skipped by the build, so it never goes to the public site.
+
+
+------------------------------------------------------------------------------------
+CONTENTS
+------------------------------------------------------------------------------------
+  1. The short version
+  2. Before and now (side by side)
+  3. How the site works now, step by step
+  4. Why each decision was made
+  5. Batch-by-batch log (every change, by file)
+  6. Your daily routine
+  7. Folder and file map
+  8. Known issues that were found and deliberately left alone
+  9. Planning for the future: how to handle the project as it grows
+ 10. Remaining to-do list, in suggested order
+ 11. Checklists (before upload, after upload, adding a page)
+ 12. Glossary
+
+
+====================================================================================
+1. THE SHORT VERSION
+====================================================================================
+
+Goal: raise the PageSpeed Insights scores (Performance, Accessibility, Best
+Practices, SEO) WITHOUT changing how the website looks.
+
+What was done, in one paragraph each:
+
+  Batch 1 (safe fixes): removed a blocking request to localhost from the homepage,
+  fixed how fonts and icons load, made the homepage video load only when needed,
+  added missing SEO basics (titles, descriptions, headings, robots.txt), added
+  accessibility labels, fixed broken file references.
+
+  Batch 2 (images and video): re-encoded the very large videos and photos so the
+  files are about 4.5 times smaller (131 MB became 29 MB) with no visible change,
+  and added poster images for videos.
+
+  Batch 3 (build step): the header, footer and cart drawer used to be loaded by
+  JavaScript in every visitor's browser. Now a small script puts them directly into
+  every page on YOUR computer, and you upload the finished site (the "dist" folder).
+
+What you do from now on, every time:
+
+  1. Edit your normal files.
+  2. Run:  npm run build
+  3. Upload the contents of the "dist" folder with FileZilla.
+
+
+====================================================================================
+2. BEFORE AND NOW (SIDE BY SIDE)
+====================================================================================
+
+TOPIC                      BEFORE                               NOW
+-------------------------  -----------------------------------  ---------------------------------
+Header / footer / cart     Pages had empty boxes. The           Header, footer and cart are inside
+drawer                     visitor's browser fetched 3 files    every page already. No fetching,
+                           (Header.html, Footer.html,           no pop-in. (npm run build)
+                           Cartdrawer.html) and pasted them
+                           in after the page loaded.
+
+What you upload            The whole project folder.            Only the contents of "dist".
+
+Homepage product data      products-data.js made a blocking     Homepage does not load it. Shop
+                           (synchronous) request to             pages still do, and the request
+                           http://localhost:4000 on every       is skipped on a live site until
+                           visit. Slowed the page and made      you set an API address.
+                           console errors.
+
+Fonts and icons            style.css used @import to pull in    Every page has parallel <link>
+                           theme.css, Google Fonts, Font        tags plus preconnect. No chain.
+                           Awesome and Tabler icons, one        Poppins trimmed from 14 styles
+                           after another (a slow chain).        to 7. Tabler is pinned to
+                           Poppins loaded 14 styles. Tabler     version 3.50.0 with the correct
+                           used an "@latest" address.           /dist/ file path, and only
+                                                                loaded on pages that use it.
+
+Homepage hero video        Autoplayed immediately, 10.6 MB.     Loads only when its slide (the
+(slide 4)                                                       4th) comes up. 2.5 MB. Has a
+                                                                poster image.
+
+MakeX background video     71.9 MB, autoplay on 6 pages.        20.4 MB, same resolution
+(makex-bg-video.mp4)                                            (1920x1080), same length, same
+                                                                frame rate. Has a poster image.
+
+Event photos               Up to 7 MB each, 4500-5400 px        2400 px wide, same file names,
+                           wide (11 photos plus UAE2.webp).     same formats. 48.8 MB became
+                                                                6.4 MB (includes the PNG change).
+
+section-newly-added        PNG, 2.3 MB.                         WebP, about 290 KB, same pixel
+                                                                size. makex.html points to it.
+
+SEO                        Only 1 page had a description.       Every public page has a title, a
+                           No <h1> on the homepage or on        description, one <h1>, basic
+                           several pages. No robots.txt.        social tags. robots.txt added.
+                           Relative favicon paths were          Checkout, Admin and the old event
+                           absolute (/logos/...).               page are marked noindex.
+
+Accessibility              Icon-only header buttons had no      Buttons have names. Slides and
+                           names. Slides and slider dots        dots work from the keyboard.
+                           could not be used with a             Hidden slides cannot be focused.
+                           keyboard. Image alt text like        Rotation stops for visitors who
+                           "Slide 1", "image".                  use "reduce motion". Better alts.
+
+Broken references          curriculum-page.html pointed to      Fixed to the real file names.
+                           files that do not exist (404).       Icon name "ti-circuit-board" (does
+                                                                not exist) replaced with ti-cpu.
+
+Private files on the       If you uploaded the project          dist leaves out Admin.html,
+public site                folder: Admin.html, text files/,     Admin.js, text files/, .git,
+                           .git (245 MB), .vscode could all     .vscode, build files, .md and
+                           have been public.                    .zip files.
+
+Debug output               console.log lines in the contact     Removed (form logic untouched).
+                           and registration scripts.
+
+
+====================================================================================
+3. HOW THE SITE WORKS NOW, STEP BY STEP
+====================================================================================
+
+3.1  The idea of the build step
+------------------------------------------------------------------------------------
+Think of printing a menu for a restaurant. Before, every customer was handed a menu
+with blank spaces and had to fill them in themselves (every visit, every page). Now
+you fill the blanks once, in the kitchen (your computer), and hand out finished
+menus.
+
+Technically:
+
+  - Every page (index.html, about-us.html, ...) still contains three empty boxes:
+
+        <div id="header-placeholder"></div>
+        <div id="footer-placeholder"></div>
+        <div id="cart-drawer-placeholder"></div>
+
+  - Header.html, Footer.html and Cartdrawer.html are still separate files that you
+    edit. They are the "single source of truth" for the header, footer and cart.
+
+  - "npm run build" runs build.js. For every .html page, it finds the empty boxes
+    and puts the contents of those three files inside them. The finished pages are
+    written to the "dist" folder. Everything else (css, js, images, videos) is
+    copied into dist unchanged.
+
+  - Your original files are never modified. dist is erased and rebuilt every time.
+
+3.2  What a visitor's browser does now
+------------------------------------------------------------------------------------
+  1. Downloads the page. The header, footer and cart drawer are already in it.
+  2. Downloads CSS, fonts, icons in parallel (no chain).
+  3. Runs Components.js. It sees the boxes are already filled, so it fetches nothing.
+     After the page has fully loaded, it fires the event "componentsReady".
+  4. The page scripts (script.js, Cart.js, search.js, ...) wait for "componentsReady"
+     and then start, exactly as before.
+
+3.3  Components.js (the only existing code file that changed in Batch 3)
+------------------------------------------------------------------------------------
+  - Built page: boxes are filled -> no fetch. "componentsReady" is fired after the
+    page has loaded (waits for DOMContentLoaded, then one more tick), so every
+    script has had time to start listening. This matters: Components.js is loaded
+    BEFORE the other scripts, so firing the event instantly would be missed.
+
+  - Unbuilt source page (you open a file straight from the project folder while
+    developing): boxes are empty -> it fetches the three files like the old version.
+    So nothing breaks during development.
+
+3.4  Products and the API (products-data.js)
+------------------------------------------------------------------------------------
+  - Loads the product list from a backend API using a synchronous request, because
+    shop.js, product-details.js and Checkout.js expect PRODUCTS to exist immediately.
+  - Only the shop-related pages load it: shop.html, product_details.html,
+    Checkout.html. The homepage no longer does.
+  - API address rule (new in Batch 1):
+        * On localhost or 127.0.0.1  -> http://localhost:4000 (as before)
+        * On a live domain           -> no request is made, PRODUCTS stays an empty
+                                        list, UNTIL you set the address:
+              window.MAKEBOT_API_BASE = 'https://api.yourdomain.com';
+          Put that line in a <script> before products-data.js loads (or edit the file).
+
+3.5  The cart
+------------------------------------------------------------------------------------
+  - Cart.js saves items in the browser's localStorage under one shared key. Every
+    page that runs Cart.js reads and writes the same data, so the cart stays
+    consistent between pages. The build step does not change this.
+  - Cart.js is only loaded on: index.html, shop.html, product_details.html,
+    Checkout.html. See section 8 for what that means.
+  - localStorage belongs to one web address. localhost:8080 (preview) and your live
+    domain have separate carts. That is normal.
+
+3.6  The homepage hero slider (script.js)
+------------------------------------------------------------------------------------
+  - Slides 1-3 are images, slide 4 is a video.
+  - First banner image is high priority; banners 2-3 are low priority.
+  - The video has no source until its slide becomes active. Then the file is set,
+    loaded and played. When the slide changes, the video is paused. (This is why a
+    poster image was added, so there is no black flash.)
+  - Inactive slides are marked "inert" (cannot be focused or read by screen readers).
+  - Slides and dots can be used with Enter/Space.
+  - If the visitor's system asks for reduced motion, automatic rotation is off.
+
+3.7  Fonts and icons
+------------------------------------------------------------------------------------
+  - Poppins: weights 400, 500, 600, 700, 800, 900 plus italic 400 (italic is only
+    used for review quotes).
+  - Font Awesome 6.5.0: needed on every page (header and footer icons).
+  - Tabler Icons 3.50.0: only on pages that use "ti ti-..." icons (home, MakeX,
+    the 3 competition pages, mBot2, teachers training, curriculum, old event page).
+  - theme.css (colour variables) is now linked directly before style.css on each
+    page, because style.css no longer @imports it.
+
+
+====================================================================================
+4. WHY EACH DECISION WAS MADE
+====================================================================================
+
+Remove the localhost request from the homepage
+  A synchronous request freezes the page until it finishes or fails. On a live site
+  localhost does not exist, so it always failed, wasted time, and produced console
+  errors and a browser warning. This lowered both Performance and Best Practices.
+  The homepage did not need product data anyway (Cart.js and search.js both work
+  when PRODUCTS is missing).
+
+Replace @import with <link> tags
+  @import makes the browser download style.css first, then discover the next file,
+  then the next (a chain). <link> tags are discovered at once and download in
+  parallel. preconnect opens the connection to Google Fonts / CDN early.
+
+Trim Poppins from 14 styles to 7
+  Fewer variants means a smaller font stylesheet. Only the styles the site really
+  uses were kept.
+
+Pin the Tabler version and fix its path
+  "@latest" can change without warning and cannot be cached well. The old address
+  pointed to a file location that current Tabler versions do not use (they use
+  /dist/), so those icons may have been blank on the live site. The new link uses
+  the exact version and the correct path. All 42 icon names in use were checked;
+  the only missing one (ti-circuit-board) is in the unfinished curriculum page and
+  was replaced.
+
+Load the hero video on demand
+  A 10 MB video that nobody sees for 24 seconds should not compete with the first
+  screen for bandwidth.
+
+Re-encode videos and photos
+  The MakeX background video was 72 MB and autoplayed on 6 pages. Re-encoding at the
+  same resolution with a much lower bit rate cut it by 3.5 times. A side-by-side
+  frame comparison and a quality measurement (SSIM 0.993, PSNR 48 dB on a test
+  segment) showed no visible difference. Audio was removed because these videos are
+  muted. Photos over 2400 px were reduced to 2400 px; that is still sharp when shown
+  up to 1200 px wide on a 2x screen.
+
+Poster images
+  A poster is the first frame of the video shown until the video starts. Nothing
+  jumps when playback begins.
+
+SEO changes
+  Search engines use the title, description and headings to understand each page.
+  Pages without an <h1> or description rank worse and look worse in results. The
+  .sr-only class hides an <h1> visually while keeping it for search engines and
+  screen readers, where changing the visible design was not wanted.
+
+Accessibility changes
+  Icon-only buttons need a name for screen readers. Slides that only react to the
+  mouse cannot be used by keyboard users. Moving content should not force motion on
+  people who asked for less of it.
+
+Build step instead of JavaScript includes
+  The JavaScript approach causes a late first paint, layout shift (the page jumps
+  when the header appears), 3 extra requests per page, and navigation links that
+  search engines may not see. The build step fixes all of these with no change in
+  how you edit.
+
+A small home-made script instead of a framework
+  Your site is plain HTML. Eleventy/Astro would mean restructuring files. A 200-line
+  script with no dependencies is easy to read, needs only Node.js, and moves to
+  Vercel or AWS unchanged. (Section 9 says when to outgrow it.)
+
+Not changed on purpose
+  - Image width/height attributes: if the CSS sets only a width, a height attribute
+    can stretch the picture. Needs browser testing first.
+  - Product images and shop code: the shop is not ready.
+  - The "Cart is not defined" error: fixing it would make more of script.js run on
+    pages where it has never run, which can change how they look.
+
+
+====================================================================================
+5. BATCH-BY-BATCH LOG (EVERY CHANGE, BY FILE)
+====================================================================================
+
+BATCH 1 - safe fixes
+------------------------------------------------------------------------------------
+Pages changed (head cleanup: fonts/icons links, title, description, social tags,
+theme-color, relative favicon): index, about-us, Contact-us, shop, product_details,
+Checkout, makex, competition-inspire, competition-lunarx, competition-simulation,
+mbot2-rental-training, makeX-registration, teachers-training, curriculum-page,
+event-pagemain-old, makebot-labs.
+
+  index.html          products-data.js removed; narrative heading became the <h1>;
+                      hero image priorities; video made on-demand; descriptive
+                      alts; lazy loading on everything below the hero; new title.
+  about-us, makex, competition-*, mbot2, makeX-registration:
+                      hidden <h1> (class "sr-only"); images lazy-loaded.
+  Checkout.html       Razorpay script loads with "defer"; noindex.
+  Admin.html          noindex + viewport (this page should not be public).
+  event-pagemain-old  noindex.
+  curriculum-page     correct css/js file names; language, charset, viewport, title.
+  teachers-training   language, charset, viewport, title added.
+  makebot-labs.html   font request trimmed, preconnect, relative favicon.
+  Header.html         accessible names for search, account, cart and menu buttons;
+                      menu button reports open/closed.
+  Footer.html         footer logo lazy-loaded.
+  css/style.css       @imports removed; h1 selectors for the narrative heading;
+                      .sr-only helper class added.
+  css/theme.css and 7 page CSS files (Checkout, about-us, event-page-v2,
+  event_pagemain, makeX-registration, product_details, shop):
+                      @import lines removed.
+  js/products-data.js API address rule (see 3.4).
+  js/script.js        slider changes (see 3.6), passive scroll listener,
+                      aria-expanded on the menu button, reduced-motion respected.
+  js/contact-us.js, js/registration.js: debug console.log removed.
+  js/curriculum-page.js: icon ti-circuit-board -> ti-cpu.
+  robots.txt          new.
+
+BATCH 2 - images and video
+------------------------------------------------------------------------------------
+  demo_videos/makex-bg-video.mp4     71.9 MB -> 20.4 MB (same name, replace)
+  demo_videos/BANNER.mp4             10.6 MB -> 2.5 MB (same name, replace)
+  demo_videos/makex-bg-poster.webp   new (first frame)
+  demo_videos/BANNER-poster.webp     new (first frame)
+  demo_images/home/section-newly-added.webp  new (replaces the PNG)
+  event_images/makex-nationals-2022/ (5 photos) and makex-nationals-2024/ (6 photos),
+  makex-content/UAE2.webp: resized to 2400 px long side, same name and format.
+  Pages: makex, competition-inspire, competition-lunarx, competition-simulation,
+  mbot2-rental-training, event-pagemain-old (poster attribute), index (poster for
+  the video slide), makex (PNG -> WebP reference).
+
+BATCH 3 - build step
+------------------------------------------------------------------------------------
+  build.js          new. The build script and local preview server.
+  package.json      new. Defines "npm run build" and "npm run preview".
+  Components.js     replaced (see 3.3).
+  .gitignore        new. Ignores dist/ and node_modules/.
+  HOW-TO-USE.md     new. Short instructions.
+
+What build.js does in detail:
+  - Reads Header.html, Footer.html, Cartdrawer.html.
+  - Erases and recreates dist.
+  - Walks the project, skipping the SKIP list (see 7).
+  - For each .html page: fills any EMPTY placeholder box, keeps the page's line
+    endings and byte-order mark, and refuses to finish (BUILD FAILED) if a
+    placeholder is still empty afterwards.
+  - Copies all other files unchanged and keeps their original dates, so
+    FileZilla's "overwrite if source newer" skips unchanged files. When you change
+    Header/Footer/Cartdrawer, every page counts as newer so all pages upload.
+  - "npm run preview" then serves dist at http://localhost:8080 (supports video
+    seeking, files with spaces, blocks access outside dist).
+
+What was tested:
+  - All 15 pages with placeholders, built and unbuilt, in a simulated browser:
+    header and footer present, "componentsReady" fired exactly once, no new errors.
+  - Each built page equals its source page except for the 3 inserted blocks.
+  - Build time about 0.3 s with the full 143 MB of media.
+  - Preview server: video range requests, files with spaces, Admin.html returns 404,
+    path tricks blocked.
+  Not tested: real browsers on real devices (not available while building). Please
+  look at the site yourself with the checklist in section 11.
+
+
+====================================================================================
+6. YOUR DAILY ROUTINE
+====================================================================================
+
+  1. Edit your normal files (Header.html, any page, css, js, images).
+  2. npm run build          (or npm run preview to look at it first)
+  3. Upload the CONTENTS of dist with FileZilla (not the dist folder itself, and
+     not a zip; FileZilla cannot unzip on the server).
+     FileZilla: Transfer > File exists action > "Overwrite if source newer".
+
+Rules:
+  - Never edit anything inside dist. It is erased and rebuilt every time.
+  - Never upload the project folder, only the contents of dist.
+  - If a change does not show on the live site: did you run npm run build? Did you
+    upload from dist? Then hard-refresh the browser (Ctrl+F5).
+  - Commit your SOURCE files to git. dist is ignored on purpose.
+
+To preview: npm run preview, open http://localhost:8080. It rebuilds dist first
+and serves dist (not your source files). After editing while it runs, run
+npm run build in a second terminal and refresh with Ctrl+F5.
+
+
+====================================================================================
+7. FOLDER AND FILE MAP
+====================================================================================
+
+  index.html, about-us.html, makex.html, ...   Pages (source).
+  Header.html / Footer.html / Cartdrawer.html  Shared pieces. Edit here, rebuild.
+  Components.js                                Fires "componentsReady" (see 3.3).
+  build.js                                     The build and preview script.
+  package.json / package-lock.json             npm setup (no dependencies).
+  css/                                         Styles. style.css is shared; each
+                                               page may have its own file.
+  js/                                          Scripts. Cart.js, script.js,
+                                               search.js, products-data.js,
+                                               shop.js, product-details.js,
+                                               Checkout.js, Admin.js, forms.
+  demo_images/, demo_videos/, event_images/,
+  logos/, makex-content/, materials/           Media.
+  robots.txt                                   Tells search engines what to skip.
+  text files/                                  Your private notes. Never public.
+  dist/                                        Generated. Never edit. Never commit.
+
+Left OUT of dist (the SKIP list at the top of build.js):
+  .git/, .vscode/, .idea/, node_modules/, dist/, text files/, Admin.html,
+  js/Admin.js, package.json, package-lock.json, build.js, .gitignore,
+  Header.html, Footer.html, Cartdrawer.html, and any file ending in .md or .zip.
+  Careful: a new file named like something in that list will not be uploaded, and a
+  new private file with a different name WILL be uploaded.
+
+Unused media you may not want to upload (commented examples are in build.js):
+  demo_videos/BANNER-VIDEO.mp4 (22 MB), demo_videos/file_example_MP4_480_1_5MG.mp4,
+  event_images/beeevent.png (2.2 MB), demo_images/Makeblock_STEAM_Robot_Kits.jpg.
+  Keep them if your shop backend uses them.
+
+Page-specific scripts (which page uses which):
+  Cart.js is loaded on: index, shop, product_details, Checkout.
+  products-data.js is loaded on: shop, product_details, Checkout.
+  Razorpay (payments) is loaded on: Checkout only.
+
+
+====================================================================================
+8. KNOWN ISSUES FOUND AND DELIBERATELY LEFT ALONE
+====================================================================================
+
+  1. "Cart is not defined" error (existing, not caused by the build).
+     script.js calls Cart.init(), but about-us, makex, competition-inspire,
+     competition-lunarx, competition-simulation, mbot2-rental-training and
+     event-pagemain-old do not load Cart.js. The error happens after the menu and
+     scroll code has already run, so menus work. The rest of script.js (slider,
+     carousels, scroll animations) does not run on those pages.
+     Why not fixed: a one-line guard would make that rest of script.js start running
+     on pages where it never did, possibly changing how they look. Needs a careful,
+     page-by-page fix and a visual check.
+
+  2. The cart icon on those same pages probably does not open the drawer or show the
+     count, because Cart.js is not loaded there.
+
+  3. The homepage cannot show product names/prices for items already in the cart
+     (product data no longer loads there). Planned fix is part of the shop work.
+
+  4. Colour contrast. The Accessibility score of 88 likely includes contrast issues.
+     This cannot be measured from code; PageSpeed's details list the exact elements.
+     Changing brand colours is your decision.
+
+  5. curriculum-page.html is still the "RoboLearn" demo template, not Makebot
+     branded. trial.html is empty. demo_pages/ contains empty stubs.
+
+  6. Footer link "Coding Software" goes to "#". Typos in homepage reviews
+     ("inspriration", "hopw", "grate").
+
+  7. .git is about 245 MB (large media was committed earlier). History cannot shrink
+     without rewriting it. New versions of large files add to it (about 29 MB for
+     Batch 2).
+
+  8. Canonical tags, sitemap.xml, og:image: need your final domain.
+
+  9. Admin.html and Admin.js talk to localhost:4000 and should never be public.
+
+
+====================================================================================
+9. PLANNING FOR THE FUTURE: HOW TO HANDLE THE PROJECT AS IT GROWS
+====================================================================================
+
+9.1  Adding a page
+------------------------------------------------------------------------------------
+  - Copy a similar page. Keep the three placeholder boxes and
+    <script src="Components.js"></script> near the end, before the page scripts.
+  - Give it: <title> (unique), <meta name="description"> (one sentence, under
+    about 155 characters), exactly one <h1>, the same <link> block for fonts/icons
+    as other pages (include Tabler only if it uses "ti ti-" icons).
+  - Add it to the menu in Header.html (rebuild updates every page).
+  - Add it to the sitemap (once there is one).
+  - Run the checklist in section 11.
+
+9.2  Adding another shared piece (for example an announcement bar or a cookie banner)
+------------------------------------------------------------------------------------
+  - Create the file (for example Banner.html) and add a placeholder box in the pages.
+  - In build.js add one line to FRAGMENTS, for example:
+        'banner-placeholder': 'Banner.html',
+    and add 'Banner.html' to the SKIP list. Add the matching line in Components.js
+    for the unbuilt fallback.
+  - Rebuild and check one page.
+  - If you end up with many shared pieces, or need things like a different title per
+    page filled in automatically, move to a real static site generator (see 9.6).
+
+9.3  The shop (the biggest piece of future work)
+------------------------------------------------------------------------------------
+  Do these in this order:
+  a) Set the API address per environment. Locally it is http://localhost:4000. For
+     the live site set window.MAKEBOT_API_BASE (see 3.4). Better still, create one
+     small config.js loaded first that holds the address, so there is a single
+     place to change it.
+  b) Replace the synchronous product request with a normal asynchronous request
+     (fetch with a loading state). The synchronous version freezes the page. This
+     means updating shop.js, product-details.js and Checkout.js to wait for the data.
+  c) Load Cart.js (and the product data) on every page that shows the header, so the
+     cart icon works everywhere, and fix the "Cart is not defined" error properly
+     at the same time. One shared cart module = one behaviour on all pages.
+  d) Checkout and payments (Razorpay): the server must create the order and verify
+     the payment. The browser must never decide prices. Never put secret keys in
+     any file that goes to the browser; secrets live only on the backend.
+  e) Keep Admin pages off the public site: a separate protected address (login), or
+     a separate project. The SKIP list already keeps Admin.html out of dist.
+  f) SEO for products: each product should have its own address, a unique title and
+     description, and "Product" structured data. With few products, you can generate
+     product pages at build time. With many products or frequent price changes,
+     serve them from the backend (server rendering) instead.
+  g) Cart data: it lives in localStorage (per address, per browser). That is fine
+     for a basic shop. Logged-in carts that follow a customer between devices need
+     the backend.
+
+9.4  Media rules (so the site does not get heavy again)
+------------------------------------------------------------------------------------
+  Before adding any image or video, shrink it first. Suggested rules:
+  - Photos: export at no more than 2x the largest size they are shown at (for
+    example a 600 px wide picture needs about 1200 px). Use WebP or JPEG. Aim for
+    under 200 KB for ordinary pictures, under about 500 KB for full-width banners.
+  - Never put camera originals (4000+ px, several MB) on the website.
+  - Videos: for muted background clips use H.264 MP4, no audio track, and keep them
+    short; a bit rate of 1-3 Mbps at 1080p is usually enough. Always add a poster
+    image. Long or user-played videos should be hosted on YouTube/Vimeo or a video
+    service, not in the project. Do not autoplay large video on pages where it is
+    not the main content.
+  - Add width and height to images (or give their box a fixed aspect ratio in CSS)
+    so the page does not jump while loading. Test visually.
+  - Big files and git: git keeps every version forever. Use Git LFS, or store media
+    outside git (cloud storage plus a CDN, for example S3 with CloudFront or
+    Cloudflare R2). Do not commit zip files or unused originals.
+  - Remove unused media from the project, or add it to the SKIP list.
+
+9.5  Performance routine (keep the scores)
+------------------------------------------------------------------------------------
+  - After every batch of changes, run PageSpeed Insights on key pages (home, makex,
+    one competition page, shop) for mobile AND desktop. Write the scores in a table
+    with the date, so you can see what each change did.
+  - Targets: LCP under 2.5 s, CLS under 0.1, TBT/INP in the green. Keep the total
+    page weight of the homepage as low as possible (aim for well under 2 MB before
+    the video loads).
+  - Test on a real phone on mobile data at least once per release.
+  - Each new library (a slider, a font, an analytics script) costs speed. Before
+    adding one, ask if CSS or a few lines of JavaScript can do the job.
+  - Minify CSS and JS in the build (planned). Later: give files a version or hash in
+    their name so they can be cached for a long time safely.
+  - Icons: Font Awesome and Tabler load large font files for few icons. Replacing
+    them with only the icons you use (inline SVG) is the largest remaining saving.
+
+9.6  When to outgrow build.js
+------------------------------------------------------------------------------------
+  build.js is a deliberately tiny static site generator. Consider moving to Eleventy
+  or Astro (both work with Vercel and AWS) when any of these become true:
+  - More than about 30-40 pages, or pages that are mostly the same layout with
+    different content (blog, product pages, landing pages).
+  - You need values filled in per page automatically (title, description, active
+    menu item, canonical address).
+  - You want a blog or content that is generated from data files or a CMS.
+  - Several people edit the site.
+  - You need multiple languages.
+  - You want a framework (React, etc.) for the shop. At that point the whole shop is
+    better as its own app (for example Next.js) and the marketing pages can stay
+    static.
+  Moving is not a rewrite: pages and the Header/Footer/Cartdrawer files carry over;
+  only the build tool changes.
+
+9.7  Deploying to Vercel or AWS later
+------------------------------------------------------------------------------------
+  - Put the source in a git repository (GitHub). Connect it to Vercel or AWS Amplify.
+  - Build command:      npm run build
+  - Output directory:   dist
+  - Each push builds and publishes automatically. FileZilla is no longer needed.
+  - Use their "preview deployments" to review changes on a temporary address before
+    going live. Roll back by redeploying an earlier version.
+  - Put the API address and any keys in the host's environment settings, not in
+    files. Note: values read by browser code are visible to visitors. Only the
+    backend may hold secrets.
+  - Caching: file names are not hashed yet, so use moderate cache times for CSS/JS
+    until hashing is added. Images and videos with stable names can be cached
+    longer.
+  - Plain S3 hosting needs you to build locally and upload dist (or add a small
+    automation).
+  - Custom domain: add the domain, set it as canonical, and update robots.txt and the
+    sitemap.
+
+9.8  SEO as the site grows
+------------------------------------------------------------------------------------
+  - When the domain is final: add canonical tags, sitemap.xml (the build can
+    generate it from the list of pages), a Sitemap line in robots.txt, and an
+    og:image (a 1200x630 picture) for link previews.
+  - Organization structured data on the homepage; Product data on shop pages.
+  - One <h1> per page, headings in order, unique title and description per page,
+    meaningful alt text, descriptive link text.
+  - Remove or noindex unfinished pages (curriculum demo, old event page) until ready.
+
+9.9  Code hygiene as it grows
+------------------------------------------------------------------------------------
+  - Keep style.css for shared styles and one CSS file per page for page-only styles.
+    Remove styles nobody uses.
+  - Keep one script per job; avoid copying the same code into several files. The cart
+    should be one module used everywhere.
+  - Keep the "contract" simple: every page has the 3 placeholders and loads
+    Components.js first. If you break that, the build tells you.
+  - Do not put private notes or keys in the project folders that are copied to dist.
+
+9.10 Safety and teamwork
+------------------------------------------------------------------------------------
+  - Commit before and after every set of changes. One branch per task is ideal; you
+    can tag releases (for example v1.0) so rolling back is easy.
+  - Keep a backup of the original media outside git.
+  - Never edit dist; never upload anything except dist.
+  - Check the live server occasionally for files that should not be there
+    (Admin.html, text files, .git).
+
+
+====================================================================================
+10. REMAINING TO-DO LIST, IN SUGGESTED ORDER
+====================================================================================
+
+  1. (You) Apply Batch 3: build, preview, upload dist, delete private files from the
+     server, commit.
+  2. (You) Run PageSpeed on the homepage and makex.html (mobile + desktop) and note
+     the scores against your starting numbers (about 92 / 88 / 77 / 91).
+  3. Icon fonts: replace Font Awesome / Tabler with only the icons used (inline SVG),
+     page by page, checking nothing looks different. Likely the biggest remaining
+     saving.
+  4. Minify CSS and JS in the build.
+  5. Fix the Cart error carefully (see section 8), together with loading Cart.js on
+     every page.
+  6. SEO that needs your domain: canonical tags, sitemap.xml, og:image.
+  7. Image width/height attributes, tested against the built pages.
+  8. Review the new image alt texts and page titles/descriptions and adjust wording.
+  9. Contrast fixes (your decision on colours) after checking PageSpeed's list.
+ 10. When you restart the shop: section 9.3.
+
+
+====================================================================================
+11. CHECKLISTS
+====================================================================================
+
+BEFORE UPLOADING
+  [ ] npm run build finished with "Build finished" and no errors.
+  [ ] npm run preview: click through home, MakeX, a competition page, Contact,
+      Registration, About. Header, footer and menus look right.
+  [ ] Homepage: icons show, slider moves, the 4th slide plays its video with no
+      black flash.
+  [ ] Contact form and MakeX registration form still send.
+  [ ] Mobile view (browser tools, F12, phone icon): menu opens and closes.
+  [ ] Source files committed to git.
+
+AFTER UPLOADING
+  [ ] Open the live site with a hard refresh (Ctrl+F5).
+  [ ] Check the homepage and one other page.
+  [ ] Run PageSpeed and record the scores.
+  [ ] Check that Admin.html and text files are NOT reachable on the live site.
+
+ADDING A NEW PAGE
+  [ ] Three placeholder boxes + Components.js before the page scripts.
+  [ ] Unique title, description, exactly one h1.
+  [ ] Font/icon links like other pages (Tabler only if needed).
+  [ ] Linked from Header.html or another page.
+  [ ] Build, preview, check.
+
+
+====================================================================================
+12. GLOSSARY
+====================================================================================
+
+  Build step           Preparing the finished site on your computer before uploading.
+  dist                 The folder the build creates. This is what you upload.
+  Placeholder          An empty <div> box in a page that the build fills with the
+                       header, footer or cart drawer.
+  Static includes      Pasting shared pieces (header/footer) into pages ahead of time.
+  Client-side include  What you had before: the visitor's browser fetches and pastes
+                       the shared pieces.
+  Static site          A site made of ready-made files, with no server building pages
+                       for each visitor.
+  localStorage         A small storage area in the visitor's browser. The cart lives
+                       there.
+  API                  The backend address the site asks for data (products, orders).
+  LCP                  Largest Contentful Paint: how fast the main thing on the
+                       screen appears.
+  CLS                  Cumulative Layout Shift: how much the page jumps while loading.
+  TBT / INP            How long the page is frozen or slow to react to clicks.
+  Poster               The still picture shown by a video before it plays.
+  Preconnect           A hint that opens a connection to another site early.
+  Minify               Removing spaces and comments from CSS/JS to make files smaller.
+  Canonical            A tag that tells search engines the official address of a page.
+  noindex              A tag that asks search engines not to list a page.
+  SSG                  Static site generator (Eleventy, Astro, Hugo...). build.js is a
+                       tiny one.
+  CDN                  A network of servers that delivers files from near the visitor.
+  Git LFS              A way to keep big files out of git's normal history.
+
+====================================================================================
+END OF DOCUMENT
+====================================================================================
