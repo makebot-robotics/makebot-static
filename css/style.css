@@ -706,6 +706,28 @@ a {
   border-radius: var(--radius);
 }
 
+/* Narrative carousel: reuses the .pillar-carousel behaviour, keeps the tall frame */
+.narrative-carousel {
+  aspect-ratio: 4 / 5;
+  max-height: 442px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--brand-border);
+}
+
+/* stop the old single-image rule from distorting the slides */
+.narrative-carousel .pillar-slide img {
+  aspect-ratio: auto;
+  max-height: none;
+  border-radius: 0;
+}
+
+@media (max-width: 900px) {
+  .narrative-carousel {
+    aspect-ratio: 16 / 10;
+    max-height: none;
+  }
+}
+
 .narrative-text h1,
 .narrative-text h2 {
   font-family: 'Poppins', sans-serif;
