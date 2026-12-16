@@ -146,7 +146,13 @@ function build() {
     }
     copied++;
     const t = new Date(mtime);
-    fs.utimesSync(dest, t, t); // keep original dates so unchanged files are not re-uploaded
+    fs.utimesSync(dest, t, t); // keep original dates so unchanged files are not re-
+    
+
+
+
+
+    
   }
 
   if (problems.length) fail('\n  ' + problems.join('\n  '));
