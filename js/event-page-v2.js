@@ -51,3 +51,22 @@
 
 // Section 4 (Registration) and Section 5 (Materials) need no page-specific JS —
 // registration form logic lives in js/registration.js (shared with makeX-registration.html).
+
+// ===================== WINNERS STRIP: seamless auto-scroll =====================
+(function () {
+  var strip = document.querySelector('.v2-winners');
+  if (!strip) return;
+  var track = strip.querySelector('.v2-winners-track');
+  var items = Array.prototype.slice.call(track.children);
+  if (!items.length) return;
+  // reduced-motion visitors keep a normal swipe/scroll strip
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  items.forEach(function (el) {
+    var clone = el.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    track.appendChild(clone);
+  });
+  track.style.setProperty('--winners-duration', (items.length * 4) + 's');   // 4s per photo
+  strip.classList.add('is-moving');
+})();

@@ -309,114 +309,58 @@ html, body { overflow-x: hidden; width: 100%; background: var(--bg-page); }
 }
 .v2-about-h3-light { color: #fff; }
 
-/* the MakeX Spirit - 4 cards */
-.v2-spirit-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-bottom: 48px;
+/* ===== WINNERS OF MAKEX 2026 (image strip) ===== */
+.v2-winners {
+  --winners-gap: 18px;
+  padding: 10px 0 14px;
+  overflow-x: auto;              /* default: swipe/scroll by hand */
+  scrollbar-width: thin;
 }
-.v2-spirit-card {
-  position: relative;
+.v2-winners.is-moving {          /* class added by the script when motion is allowed */
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+}
+.v2-winners-track {
+  display: flex;
+  gap: var(--winners-gap);
+  width: max-content;
+}
+.v2-winners.is-moving .v2-winners-track {
+  animation: v2WinnersScroll var(--winners-duration, 30s) linear infinite;
+}
+.v2-winners.is-moving:hover .v2-winners-track { animation-play-state: paused; }
+
+@keyframes v2WinnersScroll {
+  to { transform: translateX(calc(-50% - var(--winners-gap) / 2)); }
+}
+
+.v2-winner {
+  flex: 0 0 auto;
+  width: 300px;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  padding: 6px;
   background: #fff;
   border: 1px solid var(--border);
-  border-top: 4px solid transparent;
   border-radius: 16px;
-  padding: 26px 20px;
+  box-shadow: var(--shadow-card);
   transition: box-shadow .2s ease, transform .2s ease;
 }
-.v2-spirit-card:hover {
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-3px);
-}
-.v2-spirit-c1 { border-top-color: var(--violet); }
-.v2-spirit-c2 { border-top-color: var(--red); }
-.v2-spirit-c3 { border-top-color: var(--dark); }
-.v2-spirit-c4 { border-top-color: var(--violet); }
-
-.v2-spirit-num {
-  position: absolute;
-  top: 14px;
-  right: 18px;
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 800;
-  color: rgba(35, 35, 35, .06);
-  line-height: 1;
-}
-.v2-spirit-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(67, 32, 166, .08);
-  margin-bottom: 16px;
-}
-.v2-spirit-icon i { font-size: 26px; color: var(--violet); }
-.v2-spirit-c2 .v2-spirit-icon { background: rgba(241, 19, 19, .08); }
-.v2-spirit-c2 .v2-spirit-icon i { color: var(--red); }
-.v2-spirit-c3 .v2-spirit-icon { background: rgba(35, 35, 35, .08); }
-.v2-spirit-c3 .v2-spirit-icon i { color: var(--dark); }
-
-.v2-spirit-name {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--purple);
-  margin-bottom: 8px;
-}
-.v2-spirit-text {
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--text-muted);
-}
-
-/* what we bring to India - dark panel */
-.v2-bring {
-  background: #232323;
-  border-radius: var(--radius-card);
-  padding: 44px clamp(24px, 5vw, 56px);
-}
-.v2-bring .v2-about-h3 { margin-bottom: 34px; }
-.v2-bring-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-.v2-bring-item { padding: 4px 28px; text-align: center; }
-.v2-bring-item + .v2-bring-item { border-left: 1.5px solid rgba(255, 255, 255, .18); }
-.v2-bring-item i {
-  font-size: 32px;
-  color: var(--red);
+.v2-winner:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); }
+.v2-winner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
-  margin-bottom: 12px;
-}
-.v2-bring-name {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 800;
-  color: #fff;
-  margin-bottom: 8px;
-}
-.v2-bring-text {
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: rgba(255, 255, 255, .75);
+  border-radius: 11px;
 }
 
 @media (max-width: 860px) {
-  .v2-about-intro { grid-template-columns: 1fr; gap: 40px; }
-  /* .v2-about-media::before { transform: translate(10px, 10px); } */
-  .v2-spirit-grid { grid-template-columns: 1fr 1fr; }
-  .v2-bring-grid { grid-template-columns: 1fr; gap: 28px; }
-  .v2-bring-item { padding: 0; }
-  .v2-bring-item + .v2-bring-item { border-left: none; border-top: 1.5px solid rgba(255, 255, 255, .18); padding-top: 28px; }
+  .v2-winner { width: 240px; }
 }
 
-@media (max-width: 480px) {
-  .v2-spirit-grid { grid-template-columns: 1fr; }
-}
+
 /* ===== ABOUT MAKEX INDIA - END ===== */
 
 /* ============================================================
