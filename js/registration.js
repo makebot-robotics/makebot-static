@@ -2,7 +2,7 @@
 /* MAKEX REGISTRATION FORM -> Google Apps Script (Sheet + email) */
 
 document.addEventListener('DOMContentLoaded', () => {
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx9AICak40ZJov8rxXvCkYGjKijVuSAeprihPSCUmo5mLYqC1r5sjn-7xP9srq2TJO8Ig/exec'
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxA3NFO9PILxhSeiCx-3PVFaUMxrWtaOsO0AU_Y_lIwZjbiOw4HbOUCraVc7lC4bWbUIQ/exec'
   const form = document.getElementById('regForm');
   if (!form) return;
   const submitBtn = form.querySelector('.reg-submit');

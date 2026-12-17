@@ -1,0 +1,43 @@
+SCHOOL DEMO FORM - changes to the existing Google Apps Script
+=============================================================
+The School Solutions enquiry form (js/school-solutions.js) posts to the SAME Apps Script
+as the MakeX registration and Contact forms, with formType = 'school-demo'.
+Only TWO edits are needed in the script. Everything else (sheet saving, bordered-table
+email, spam trap, reply-to, response) is reused as-is.
+
+
+EDIT 1 - add a third entry inside CONFIG (after the "contact" block, before the closing "};")
+-------------------------------------------------------------------------------------------
+
+  'school-demo': {
+    tab: 'School Demo Enquiries',
+    fields: ['Your Name', 'Your Role', 'School Name', 'City', 'State',
+             'Pin Code', 'Phone', 'Email Address'],
+    subject: (p) => 'New School Demo Request - ' + (p['School Name'] || ''),
+  },
+
+
+EDIT 2 - in doPost, replace this line:
+
+    const cfg = CONFIG[p.formType === 'contact' ? 'contact' : 'registration'];
+
+with:
+
+    const cfg = CONFIG[p.formType] || CONFIG.registration;
+
+(Registration and contact behave exactly as before; unknown types still fall back to registration.)
+
+
+PUBLISH (keeps the same /exec URL - do NOT create a new deployment)
+------------------------------------------------------------------
+1. Save the script (Ctrl+S).
+2. Deploy -> Manage deployments -> pencil (Edit) on the existing deployment.
+3. Version: "New version" -> Deploy.
+
+
+TEST
+----
+Submit the form on school-solutions.html. You should see:
+- a green success message under the button,
+- a new row in the "School Demo Enquiries" tab (created automatically),
+- an email to NOTIFY_EMAIL with subject "New School Demo Request - <school name>".

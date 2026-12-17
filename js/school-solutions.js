@@ -123,7 +123,7 @@ document.addEventListener('componentsReady', () => {
   });
 
   // ── DEMO ENQUIRY FORM → Google Apps Script (Sheet + email), same as the MakeX registration form ──
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx9AICak40ZJov8rxXvCkYGjKijVuSAeprihPSCUmo5mLYqC1r5sjn-7xP9srq2TJO8Ig/exec';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxA3NFO9PILxhSeiCx-3PVFaUMxrWtaOsO0AU_Y_lIwZjbiOw4HbOUCraVc7lC4bWbUIQ/exec';
   const form = document.getElementById('demoForm');
   if (form) {
     const btn = form.querySelector('.ss-submit');
